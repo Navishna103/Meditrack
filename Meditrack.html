@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medication Management Tracker</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #22c55e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .main-layout {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .med-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .med-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .med-details h3 {
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+
+        .med-details p {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0f2fe;
+            color: #0369a1;
+            margin-top: 4px;
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 6px 12px;
+            width: auto;
+            font-size: 0.875rem;
+            border-radius: 4px;
+        }
+
+        .delete-btn:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-light);
+            padding: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Medication Manager</h1>
+        <p>Keep track of your daily prescription schedules</p>
+    </header>
+
+    <div class="main-layout">
+        <!-- Add Medication Section -->
+        <div class="card">
+            <h2>Add New Medication</h2>
+            <form id="medForm">
+                <div class="form-group">
+                    <label for="medName">Medication Name</label>
+                    <input type="text" id="medName" placeholder="e.g., Amoxicillin" required>
+                </div>
+                <div class="form-group">
+                    <label for="dosage">Dosage</label>
+                    <input type="text" id="dosage" placeholder="e.g., 500mg" required>
+                </div>
+                <div class="form-group">
+                    <label for="frequency">Frequency</label>
+                    <select id="frequency">
+                        <option value="Once daily">Once daily</option>
+                        <option value="Twice daily">Twice daily</option>
+                        <option value="Three times daily">Three times daily</option>
+                        <option value="As needed (PRN)">As needed (PRN)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reminderTime">Reminder Time</label>
+                    <input type="time" id="reminderTime" required>
+                </div>
+                <button type="submit">Add Medication</button>
+            </form>
+        </div>
+
+        <!-- Dashboard / List Section -->
+        <div>
+            <div class="card">
+                <h2>Your Schedule</h2>
+                <div id="medicationList" class="med-list">
+                    <!-- Dynamic medication cards load here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const medForm = document.getElementById('medForm');
+        const medicationList = document.getElementById('medicationList');
+
+        // Load items from local storage
+        let medications = JSON.parse(localStorage.getItem('medications')) || [];
+
+        function saveToStorage() {
+            localStorage.setItem('medications', JSON.stringify(medications));
+        }
+
+        function renderMedications() {
+            medicationList.innerHTML = '';
+
+            if (medications.length === 0) {
+                medicationList.innerHTML = '<p class="empty-state">No medications added yet. Use the form to start tracking!</p>';
+                return;
+            }
+
+            medications.forEach((med, index) => {
+                const medItem = document.createElement('div');
+                medItem.className = 'med-item';
+                medItem.innerHTML = `
+                    <div class="med-details">
+                        <h3>${escapeHtml(med.name)}</h3>
+                        <p><strong>Dosage:</strong> ${escapeHtml(med.dosage)}</p>
+                        <p><strong>Time:</strong> ${med.time} | <strong>Frequency:</strong> ${med.frequency}</p>
+                        <span class="badge">Active</span>
+                    </div>
+                    <button class="delete-btn" onclick="deleteMedication(${index})">Remove</button>
+                `;
+                medicationList.appendChild(medItem);
+            });
+        }
+
+        // Helper to prevent XSS injection
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Form submission handling
+        medForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const newMed = {
+                name: document.getElementById('medName').value,
+                dosage: document.getElementById('dosage').value,
+                frequency: document.getElementById('frequency').value,
+                time: document.getElementById('reminderTime').value
+            };
+
+            medications.push(newMed);
+            saveToStorage();
+            renderMedications();
+            medForm.reset();
+        });
+
+        // Delete function mapped globally for inline onclick execution
+        window.deleteMedication = function(index) {
+            medications.splice(index, 1);
+            saveToStorage();
+            renderMedications();
+        };
+
+        // Initial paint
+        renderMedications();
+    });
+</script>
+
+</body>
+</html>
